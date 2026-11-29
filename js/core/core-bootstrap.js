@@ -3702,5 +3702,18 @@ window.addEventListener('pagehide', () => {
 // (Duplicate addEventListener bindings removed to prevent double-execution)
 // ==========================================
 
+// تمركز تلقائي ناعم لأزرار التنقل في الشاشات الأصغر فقط (لا يؤثر على اللاب توب)
+document.addEventListener('click', (e) => {
+    if (window.innerWidth > 768) return;
+    const navBtn = e.target && e.target.closest ? e.target.closest('#main-nav .nav-button, #fc-main-tabs .fc-tab-button') : null;
+    if (navBtn && typeof navBtn.scrollIntoView === 'function') {
+        try {
+            navBtn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+        } catch (_) {
+            navBtn.scrollIntoView();
+        }
+    }
+});
+
 
 

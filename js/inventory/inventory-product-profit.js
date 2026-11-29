@@ -70,16 +70,16 @@
         modal.style.cssText = 'display:none; position:fixed; inset:0; z-index:99990; background:rgba(15,23,42,0.65); backdrop-filter:blur(3px); padding:14px; overflow-y:auto; box-sizing:border-box;';
 
         modal.innerHTML = `
-            <div style="background:#ffffff; width:min(1120px,100%); margin:16px auto; border-radius:14px; box-shadow:0 24px 60px rgba(0,0,0,0.3); overflow:hidden; border-top:5px solid #059669;">
-                <div style="background:#f8fafc; border-bottom:1px solid #e2e8f0; padding:14px 18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
-                    <div>
+            <div class="pp-modal-shell" style="background:#ffffff; width:min(1120px,100%); margin:16px auto; border-radius:14px; box-shadow:0 24px 60px rgba(0,0,0,0.3); overflow:hidden; border-top:5px solid #059669;">
+                <div class="pp-modal-header" style="background:#f8fafc; border-bottom:1px solid #e2e8f0; padding:14px 18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
+                    <div class="pp-modal-title-wrap">
                         <h3 style="margin:0; font-size:1.15rem; font-weight:800; color:#065f46;">
                             <i class="fas fa-chart-line" style="margin-left:6px; color:#059669;"></i>
                             تحليل أرباح منتج محدد (بالمعرّف الخاص فقط — بدون تداخل)
                         </h3>
-                        <div style="font-size:12px; color:#475569; margin-top:2px;">المطابقة تتم حصراً بكود المنتج الفريد (ID) ولا تتأثر بأي منتج آخر يحمل نفس الاسم.</div>
+                        <div class="pp-modal-subtitle" style="font-size:12px; color:#475569; margin-top:2px;">المطابقة تتم حصراً بكود المنتج الفريد (ID) ولا تتأثر بأي منتج آخر يحمل نفس الاسم.</div>
                     </div>
-                    <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+                    <div class="pp-modal-actions" style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
                         <button type="button" id="pp-print-btn" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-1.5 px-3 rounded-lg text-xs shadow">
                             <i class="fas fa-print ml-1"></i> طباعة / PDF
                         </button>
@@ -92,8 +92,8 @@
                     </div>
                 </div>
 
-                <div style="padding:16px 18px;">
-                    <div class="bg-gray-50 p-3.5 rounded-lg border border-gray-200 mb-4">
+                <div class="pp-modal-body" style="padding:16px 18px;">
+                    <div class="pp-filter-box bg-gray-50 p-3.5 rounded-lg border border-gray-200 mb-4">
                         <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
                             <div class="md:col-span-5">
                                 <label for="pp-product-select" class="block text-xs font-bold text-gray-700 mb-1">اختر المنتج (مميّز بالكود والمورد والتكلفة):</label>
@@ -267,13 +267,17 @@
                 salesById.set(id, { ...sale, id, _resolvedDate: saleDate });
                 return;
             }
-            // دمج returnedQuantity القصوى لكل بند عند وجود نسخة في days وأخرى محدثة في invoices
+            // دمج returnedQuantity القصوى لكل بند عند وجود نسخة في days وأخرى محدثة في invoices (مع حماية ضد البنود الفارغة null)
             const prevItems = Array.isArray(prev.items) ? prev.items : [];
             const newItems = Array.isArray(sale.items) ? sale.items : [];
-            const mergedItems = newItems.length ? newItems.map((it, idx) => ({
-                ...it,
-                returnedQuantity: Math.max(num(it.returnedQuantity), num(prevItems[idx]?.returnedQuantity))
-            })) : prevItems;
+            const mergedItems = newItems.length ? newItems.map((it, idx) => {
+                const prevIt = (prevItems[idx] && typeof prevItems[idx] === 'object') ? prevItems[idx] : null;
+                if (!it || typeof it !== 'object') return prevIt;
+                return {
+                    ...it,
+                    returnedQuantity: Math.max(num(it.returnedQuantity), num(prevIt ? prevIt.returnedQuantity : 0))
+                };
+            }).filter(Boolean) : prevItems.filter(it => it && typeof it === 'object');
             salesById.set(id, {
                 ...prev,
                 ...sale,
@@ -284,9 +288,9 @@
             });
         };
 
-        daysList.forEach(d => (d.salesToday || []).forEach(s => ingestSale(s, d._docDate)));
+        daysList.forEach(d => (Array.isArray(d && d.salesToday) ? d.salesToday : []).forEach(s => ingestSale(s, d._docDate)));
         cloudInvoices.forEach(s => ingestSale(s, ''));
-        (global.salesToday || []).forEach(s => ingestSale(s, activeDate));
+        (Array.isArray(global.salesToday) ? global.salesToday : []).forEach(s => ingestSale(s, activeDate));
 
         // إزالة أي تكرار بنفس رقم الفاتورة (للفواتير القديمة التي قد تكون بـ IDs مختلفة)
         const uniqueSales = [];
@@ -306,8 +310,9 @@
         let legacyUnlinkedSameNameCount = 0;
 
         uniqueSales.forEach(sale => {
-            const items = Array.isArray(sale.items) ? sale.items : [];
-            const deductedItems = Array.isArray(sale.deductedItems) ? sale.deductedItems : [];
+            if (!sale || typeof sale !== 'object') return;
+            const items = Array.isArray(sale.items) ? sale.items.filter(it => it && typeof it === 'object') : [];
+            const deductedItems = Array.isArray(sale.deductedItems) ? sale.deductedItems.filter(d => d && typeof d === 'object') : [];
             const isQuick = sale.type === 'quick' || (items.length > 0 && items[0].unitPrice === undefined && items[0].price === undefined && items[0].subtotal === undefined);
 
             // التحقق من وجود سجلات قديمة بدون id تحمل نفس الاسم (للتنبيه فقط بدون خلطها أبداً)
@@ -578,30 +583,30 @@
 
         const rowsHtml = report.directSaleRows.map((r, idx) => `
             <tr class="border-b border-gray-100 hover:bg-gray-50">
-                <td class="p-2 text-center font-mono text-gray-500">${idx + 1}</td>
-                <td class="p-2 text-right font-mono text-xs">${esc(r.date)}</td>
-                <td class="p-2 text-right font-mono text-xs">
+                <td data-label="#" class="p-2 text-center font-mono text-gray-500">${idx + 1}</td>
+                <td data-label="التاريخ" class="p-2 text-right font-mono text-xs">${esc(r.date)}</td>
+                <td data-label="الفاتورة" class="p-2 text-right font-mono text-xs">
                     ${esc(r.invoiceNumber)}
                     ${r.isMultiItem ? '<span class="block text-[10px] text-indigo-600">فاتورة متعددة الأصناف</span>' : ''}
                     ${r.serial ? `<span class="block text-[10px] text-gray-500">S/N: ${esc(r.serial)}</span>` : ''}
                 </td>
-                <td class="p-2 text-right text-xs font-medium">${esc(r.customerName)}</td>
-                <td class="p-2 text-center font-mono">
+                <td data-label="العميل" class="p-2 text-right text-xs font-medium">${esc(r.customerName)}</td>
+                <td data-label="صافي الكمية" class="p-2 text-center font-mono">
                     <span class="font-bold">${r.netQty}</span>
                     ${r.returnedQty > 0 ? `<span class="block text-[10px] text-red-600">(مباع ${r.soldQty} / مرتجع ${r.returnedQty})</span>` : ''}
                 </td>
-                <td class="p-2 text-center font-mono text-xs">${fmt(r.unitSellPrice)}</td>
-                <td class="p-2 text-center font-mono text-xs text-gray-600">${fmt(r.unitCost)}</td>
-                <td class="p-2 text-center font-mono text-xs font-bold text-blue-700">${fmt(r.netRevenue)}</td>
-                <td class="p-2 text-center font-mono text-xs font-bold ${r.directProfit >= 0 ? 'text-emerald-700' : 'text-red-600'}">${fmt(r.directProfit)}</td>
-                <td class="p-2 text-center font-mono text-xs text-amber-700">${r.extrasAndDedShare > 0.005 ? '-' + fmt(r.extrasAndDedShare) : (r.shippingShare > 0.005 ? '+' + fmt(r.shippingShare) : '0.00')}</td>
-                <td class="p-2 text-center font-mono text-xs font-extrabold ${r.netActualProfit >= 0 ? 'text-emerald-800 bg-emerald-50/50' : 'text-red-700 bg-red-50/50'}">${fmt(r.netActualProfit)}</td>
+                <td data-label="سعر البيع" class="p-2 text-center font-mono text-xs">${fmt(r.unitSellPrice)}</td>
+                <td data-label="التكلفة" class="p-2 text-center font-mono text-xs text-gray-600">${fmt(r.unitCost)}</td>
+                <td data-label="إجمالي البيع" class="p-2 text-center font-mono text-xs font-bold text-blue-700">${fmt(r.netRevenue)}</td>
+                <td data-label="ربح مباشر" class="p-2 text-center font-mono text-xs font-bold ${r.directProfit >= 0 ? 'text-emerald-700' : 'text-red-600'}">${fmt(r.directProfit)}</td>
+                <td data-label="ملحقات/استقطاع" class="p-2 text-center font-mono text-xs text-amber-700">${r.extrasAndDedShare > 0.005 ? '-' + fmt(r.extrasAndDedShare) : (r.shippingShare > 0.005 ? '+' + fmt(r.shippingShare) : '0.00')}</td>
+                <td data-label="صافي الربح" class="pp-cell-net-profit p-2 text-center font-mono text-xs font-extrabold ${r.netActualProfit >= 0 ? 'text-emerald-800 bg-emerald-50/50' : 'text-red-700 bg-red-50/50'}">${fmt(r.netActualProfit)}</td>
             </tr>
         `).join('');
 
         container.innerHTML = `
             <div id="pp-print-area">
-                <div class="mb-4 pb-3 border-b bg-slate-50 p-3 rounded-lg border border-slate-200 flex flex-wrap justify-between items-center gap-2">
+                <div class="pp-product-banner mb-4 pb-3 border-b bg-slate-50 p-3 rounded-lg border border-slate-200 flex flex-wrap justify-between items-center gap-2">
                     <div>
                         <div class="text-lg font-extrabold text-gray-900">${esc(p.name)}</div>
                         <div class="text-xs text-gray-600 mt-1 flex flex-wrap gap-3">
@@ -617,7 +622,7 @@
                     </div>
                 </div>
 
-                <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 mb-4">
+                <div class="pp-kpi-grid grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 mb-4">
                     <div class="p-3 rounded-lg bg-slate-50 border border-slate-200">
                         <div class="text-[11px] text-gray-500">صافي القطع المباعة</div>
                         <div class="text-lg font-extrabold text-gray-800 font-mono">${s.totalNetQty}</div>
@@ -643,7 +648,7 @@
                         <div class="text-base font-extrabold text-amber-800 font-mono">-${fmt(s.totalExtrasAndDedShare)}</div>
                         ${s.totalShippingShare > 0.005 ? `<div class="text-[10px] text-emerald-700">شحن: +${fmt(s.totalShippingShare)}</div>` : '<div class="text-[10px] text-amber-600">موزعة بدقة على الصنف</div>'}
                     </div>
-                    <div class="p-3 rounded-lg ${s.totalNetActualProfit >= 0 ? 'bg-emerald-50 border-emerald-300' : 'bg-red-50 border-red-300'} border-2">
+                    <div class="pp-kpi-net-profit p-3 rounded-lg ${s.totalNetActualProfit >= 0 ? 'bg-emerald-50 border-emerald-300' : 'bg-red-50 border-red-300'} border-2">
                         <div class="text-[11px] font-bold ${s.totalNetActualProfit >= 0 ? 'text-emerald-800' : 'text-red-800'}">صافي الربح الفعلي</div>
                         <div class="text-lg font-black ${s.totalNetActualProfit >= 0 ? 'text-emerald-700' : 'text-red-700'} font-mono">${fmt(s.totalNetActualProfit)}</div>
                         <div class="text-[10px] ${s.totalNetActualProfit >= 0 ? 'text-emerald-700' : 'text-red-700'}">هامش: ${s.profitMarginPct.toFixed(1)}% | للقطعة: ${fmt(s.avgProfitPerUnit)}</div>
@@ -656,8 +661,8 @@
 
                 <div>
                     <h4 class="text-sm font-bold text-gray-800 mb-2 border-b pb-1">📋 تفصيل جميع عمليات البيع المؤكدة لهذا الكود فقط (${report.directSaleRows.length})</h4>
-                    <div class="overflow-x-auto border rounded-lg">
-                        <table class="w-full text-xs border-collapse min-w-[720px]">
+                    <div class="pp-sales-table-wrap overflow-x-auto border rounded-lg">
+                        <table class="pp-sales-table w-full text-xs border-collapse min-w-[720px]">
                             <thead>
                                 <tr class="bg-gray-100 text-gray-700">
                                     <th class="p-2 text-center">#</th>

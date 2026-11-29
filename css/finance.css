@@ -2361,3 +2361,349 @@ input:checked:active + .slider:before {
     transform: translateY(-1px);
 }
 
+/* ===================================================================== */
+/* 📱 التكيف الذكي للشاشات الأصغر (تابلت وموبايل فقط — اللاب توب غير متأثر نهائياً) */
+/* جميع القواعد محصورة داخل @media screen and (max-width: 1024px)        */
+/* ===================================================================== */
+
+@media screen and (max-width: 1024px) {
+    html,
+    body {
+        overflow-x: clip;
+        max-width: 100%;
+    }
+
+    /* منع تمدد الحقول والقوائم الطويلة خارج الحاوية */
+    select,
+    input[type="text"],
+    input[type="number"],
+    input[type="date"],
+    input[type="month"],
+    input[type="search"],
+    input[type="email"],
+    input[type="password"],
+    textarea {
+        max-width: 100%;
+        min-width: 0;
+        box-sizing: border-box;
+    }
+
+    /* تكييف حاويات المحتوى على التابلت */
+    #main-content {
+        max-width: 100%;
+    }
+
+    #summary-section > .grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        gap: 0.75rem !important;
+    }
+
+    /* شاشة تحليل أرباح المنتج على التابلت */
+    #productProfitAnalyticsModal {
+        padding: 10px !important;
+    }
+    #productProfitAnalyticsModal .pp-modal-shell {
+        width: 100% !important;
+        margin: 8px auto !important;
+    }
+    #productProfitAnalyticsModal .pp-kpi-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        gap: 0.65rem !important;
+    }
+
+    /* الجداول العريضة تمرير سلس باللمس */
+    .overflow-x-auto {
+        -webkit-overflow-scrolling: touch;
+        max-width: 100%;
+    }
+}
+
+@media screen and (max-width: 768px) {
+    body {
+        padding: 0.5rem 0.55rem calc(1rem + env(safe-area-inset-bottom, 0px)) !important;
+    }
+
+    h1 {
+        font-size: 1.35rem !important;
+        margin-bottom: 0.35rem !important;
+    }
+
+    .widget-card {
+        padding: 0.85rem 0.75rem !important;
+        border-radius: 0.85rem !important;
+    }
+
+    /* 1. شريط التنقل الرئيسي: شريط أفقي أنيق قابل للسحب وثابت أعلى الشاشة */
+    #main-nav {
+        position: sticky;
+        top: 0;
+        z-index: 40;
+        flex-wrap: nowrap !important;
+        overflow-x: auto !important;
+        justify-content: flex-start !important;
+        gap: 0.45rem !important;
+        padding: 0.45rem 0.25rem 0.65rem !important;
+        margin-bottom: 0.85rem !important;
+        background: rgba(255, 255, 255, 0.96);
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+        scroll-snap-type: x proximity;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+    }
+    #main-nav::-webkit-scrollbar {
+        display: none;
+    }
+    #main-nav button.nav-button {
+        flex: 0 0 auto !important;
+        flex-basis: auto !important;
+        flex-grow: 0 !important;
+        white-space: nowrap !important;
+        scroll-snap-align: center;
+        padding: 0.48rem 0.85rem !important;
+        font-size: 0.82rem !important;
+        border-radius: 9999px !important;
+        min-height: 36px;
+        line-height: 1.25;
+    }
+
+    /* 2. أزرار التراجع والإعادة والحفظ التلقائي تلتف بذكاء بدون قص */
+    #undo-redo-controls {
+        flex-wrap: wrap !important;
+        gap: 0.45rem !important;
+        margin-bottom: 0.85rem !important;
+    }
+    #undo-redo-controls > button {
+        padding: 0.45rem 0.9rem !important;
+        font-size: 0.82rem !important;
+        min-height: 36px;
+    }
+    #undo-redo-controls > div {
+        flex: 1 1 100%;
+        justify-content: space-between;
+        padding: 0.45rem 0.75rem !important;
+    }
+
+    /* 3. بطاقات الملخص المالي: شبكتان متوازنتان بدل عمود طويل ممل */
+    #summary-section > .grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 0.55rem !important;
+    }
+    #summary-section > .grid > div {
+        padding: 0.7rem 0.65rem !important;
+        min-width: 0;
+    }
+    #summary-section > .grid h3 {
+        font-size: 0.73rem !important;
+        line-height: 1.3;
+    }
+    #summary-section > .grid div[id^="summary-"] {
+        font-size: 0.98rem !important;
+        word-break: break-word;
+    }
+
+    /* 4. كشف حساب الموردين: بطاقات الملخص 2×2 متناسقة */
+    #supplier-statement-section .grid.grid-cols-1.sm\:grid-cols-2.lg\:grid-cols-4 {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 0.55rem !important;
+    }
+
+    /* 5. تبويبات المركز المالي: شريط أفقي سلس */
+    #fc-main-tabs {
+        flex-wrap: nowrap !important;
+        overflow-x: auto !important;
+        justify-content: flex-start !important;
+        margin-left: 0 !important;
+        margin-right: 0 !important;
+        padding-left: 0.25rem !important;
+        padding-right: 0.25rem !important;
+        gap: 0.25rem;
+        scrollbar-width: none;
+    }
+    #fc-main-tabs::-webkit-scrollbar {
+        display: none;
+    }
+    #fc-main-tabs .fc-tab-button {
+        flex: 0 0 auto;
+        white-space: nowrap;
+        font-size: 0.82rem !important;
+        padding: 0.6rem 0.75rem !important;
+    }
+
+    /* 6. منع التكبير التلقائي المزعج في iOS Safari وتسهيل اللمس */
+    input[type="text"],
+    input[type="number"],
+    input[type="date"],
+    input[type="month"],
+    input[type="search"],
+    input[type="email"],
+    input[type="password"],
+    select,
+    textarea {
+        font-size: 16px !important;
+    }
+
+    /* 7. شاشة تحليل أرباح المنتج (#productProfitAnalyticsModal): تخطيط موبايل احترافي كامل */
+    #productProfitAnalyticsModal {
+        padding: 6px !important;
+    }
+    #productProfitAnalyticsModal .pp-modal-shell {
+        margin: 4px auto !important;
+        border-radius: 12px !important;
+    }
+    #productProfitAnalyticsModal .pp-modal-header {
+        position: sticky;
+        top: 0;
+        z-index: 15;
+        padding: 10px 12px !important;
+        gap: 8px !important;
+        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+    }
+    #productProfitAnalyticsModal .pp-modal-header h3 {
+        font-size: 0.96rem !important;
+        line-height: 1.35 !important;
+    }
+    #productProfitAnalyticsModal .pp-modal-subtitle {
+        font-size: 11px !important;
+    }
+    #productProfitAnalyticsModal .pp-modal-actions {
+        width: 100%;
+        display: grid !important;
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        gap: 6px !important;
+    }
+    #productProfitAnalyticsModal .pp-modal-actions button {
+        width: 100%;
+        justify-content: center;
+        padding: 0.48rem 0.4rem !important;
+        font-size: 0.75rem !important;
+        min-height: 36px;
+    }
+    #productProfitAnalyticsModal .pp-modal-body {
+        padding: 10px 10px 16px !important;
+    }
+    #productProfitAnalyticsModal .pp-filter-box {
+        padding: 10px !important;
+    }
+    #productProfitAnalyticsModal .pp-filter-box .grid {
+        gap: 0.6rem !important;
+    }
+    #productProfitAnalyticsModal #pp-load-btn {
+        min-height: 42px;
+        font-size: 0.9rem !important;
+    }
+    #productProfitAnalyticsModal .pp-product-banner {
+        padding: 10px !important;
+    }
+    #productProfitAnalyticsModal .pp-product-banner .text-lg {
+        font-size: 1rem !important;
+    }
+
+    /* بطاقات مؤشرات الربح 2×2 مع إبراز صافي الربح الفعلي بعرض كامل */
+    #productProfitAnalyticsModal .pp-kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 0.5rem !important;
+    }
+    #productProfitAnalyticsModal .pp-kpi-grid > div {
+        padding: 0.65rem 0.6rem !important;
+        min-width: 0;
+    }
+    #productProfitAnalyticsModal .pp-kpi-grid .pp-kpi-net-profit {
+        grid-column: 1 / -1;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 4px 10px;
+    }
+
+    /* تحويل جدول عمليات البيع (11 عمود) إلى بطاقات ذكية واضحة بدون تمرير أفقي على الموبايل */
+    #productProfitAnalyticsModal .pp-sales-table-wrap {
+        border: none !important;
+        overflow: visible !important;
+    }
+    #productProfitAnalyticsModal .pp-sales-table {
+        min-width: 0 !important;
+        width: 100% !important;
+        display: block;
+    }
+    #productProfitAnalyticsModal .pp-sales-table thead {
+        display: none;
+    }
+    #productProfitAnalyticsModal .pp-sales-table tbody {
+        display: flex;
+        flex-direction: column;
+        gap: 0.6rem;
+    }
+    #productProfitAnalyticsModal .pp-sales-table tbody tr {
+        display: block;
+        background: #ffffff;
+        border: 1px solid #cbd5e1 !important;
+        border-radius: 10px;
+        padding: 0.55rem 0.7rem;
+        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+    }
+    #productProfitAnalyticsModal .pp-sales-table tbody tr td {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.3rem 0 !important;
+        border-bottom: 1px dashed #e2e8f0;
+        text-align: left !important;
+        font-size: 0.78rem !important;
+    }
+    #productProfitAnalyticsModal .pp-sales-table tbody tr td:last-child {
+        border-bottom: none;
+        margin-top: 0.25rem;
+        padding: 0.42rem 0.5rem !important;
+        border-radius: 7px;
+    }
+    #productProfitAnalyticsModal .pp-sales-table tbody tr td::before {
+        content: attr(data-label);
+        font-weight: 700;
+        color: #475569;
+        font-size: 0.74rem;
+        text-align: right;
+        flex-shrink: 0;
+    }
+    /* إبقاء صف الحالة الفارغة ("لا توجد مبيعات") كرسالة كاملة */
+    #productProfitAnalyticsModal .pp-sales-table tbody tr td[colspan] {
+        display: block;
+        text-align: center !important;
+        border-bottom: none;
+        padding: 1rem 0.5rem !important;
+    }
+    #productProfitAnalyticsModal .pp-sales-table tbody tr td[colspan]::before {
+        display: none;
+    }
+
+    /* 8. تحسينات عامة لجميع النوافذ المنبثقة على الموبايل */
+    .modal {
+        padding: 6px;
+    }
+    .modal-content {
+        width: 100% !important;
+        max-width: 100% !important;
+        margin: 0.5rem auto !important;
+        border-radius: 12px !important;
+    }
+    .modal-header {
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        background: #ffffff;
+    }
+}
+
+@media screen and (max-width: 400px) {
+    #summary-section > .grid div[id^="summary-"] {
+        font-size: 0.88rem !important;
+    }
+    #productProfitAnalyticsModal .pp-modal-actions button {
+        font-size: 0.7rem !important;
+        padding: 0.45rem 0.25rem !important;
+    }
+}
+
+

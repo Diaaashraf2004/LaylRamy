@@ -1,4 +1,4 @@
-const CACHE_NAME = 'finance-erp-v154'; // Smart localStorage quota eviction & compact local backups
+const CACHE_NAME = 'finance-erp-v156'; // Smart mobile & tablet responsive adaptation (zero desktop impact)
 const ASSETS_TO_CACHE = [
   './finance.html',
   './css/finance.css',
